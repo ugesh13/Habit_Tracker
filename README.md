@@ -7,19 +7,19 @@ A private, calm momentum system for habits, routines, energy, recovery, and refl
 This is a working MVP scaffold, not a fully polished production system. Verified and real:
 
 - Complete database schema, indexes, and row-level security policies (`supabase/migrations/0001_init.sql`)
-- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling — with **25 passing unit tests** (`npm test`)
+- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling, command filtering — with **41 passing unit tests** (`npm test`)
 - Real API routes wired to Supabase: habits, check-ins (with cascading streak/XP/achievement updates), mood logs, routines, template import, JSON/CSV export, JSON import with conflict handling, account deletion
 - Real frontend screens wired to those APIs: auth (email/password + Google), onboarding, Today dashboard with date navigation and optimistic check-ins, habit creation, calendar heatmap, insights charts, routines + template gallery, settings (preferences, export/import, account deletion)
 - Basic PWA: manifest, service worker (offline app-shell caching, push notification handler)
 - Flexible Momentum data model for primary/fallback completions, private daily energy, friction, and recovery actions
 - Evidence-backed Insights, Weekly Review, Monthly Rhythm Report, Recovery, and Rhythm Constellation views
 - Progressive three-step habit creation with a live goal preview
+- Keyboard-accessible command palette (`Cmd+K` / `Ctrl+K`) for page navigation, new habit creation, and light/dark theme toggle
 
 **Explicitly not built out** — these have schema support and clear extension points, but no UI/logic yet:
 - Share Card Studio (image rendering + 6 templates) — the `share_cards` table and route pattern exist; rendering to an image (e.g. via `satori` or `html-to-image`) is not implemented
 - Sending actual push notifications on a schedule (an Edge Function + `pg_cron` job reading `reminders` and `push_subscriptions` would drive this)
 - Client-side encrypted backups
-- Command palette / quick-add keyboard shortcut
 - Drag-and-drop routine reordering (routines currently take a fixed `position` on creation)
 - Multiple visual theme palettes beyond light/dark
 - Full onboarding wizard (a minimal 2-question version exists)
@@ -28,7 +28,7 @@ Treat this as a strong, correctly-modeled foundation to build the rest on top of
 
 ## AI use
 
-Built with the AI tools **Replit**, **Lovable** and **Antigravity**, together with my own coding.
+Built with the AI tools **Replit**, **Lovable** and **Antigravity**, together with my own coding. The command palette was built with Antigravity from my spec; I reviewed and tested it.
 
 ## Tech stack
 

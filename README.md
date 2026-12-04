@@ -26,6 +26,10 @@ This is a working MVP scaffold, not a fully polished production system. Verified
 
 Treat this as a strong, correctly-modeled foundation to build the rest on top of, not a finished product.
 
+## AI use
+
+Built with the AI tools **Replit**, **Lovable** and **Antigravity**, together with my own coding.
+
 ## Tech stack
 
 - **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS

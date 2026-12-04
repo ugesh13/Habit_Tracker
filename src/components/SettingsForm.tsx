@@ -68,9 +68,16 @@ export function SettingsForm({ profile, email, userId }: SettingsFormProps) {
   }
 
   async function handleDeleteAccount() {
-    await fetch('/api/account', { method: 'DELETE' });
+    setStatus('Deleting account…');
+    const res = await fetch('/api/account', { method: 'DELETE' });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setStatus(data.error ?? 'Could not delete account. Please try again.');
+      return;
+    }
     await supabase.auth.signOut();
     router.push('/');
+    router.refresh();
   }
 
   const { theme, setTheme } = useTheme();

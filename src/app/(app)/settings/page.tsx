@@ -8,7 +8,7 @@ export default async function SettingsPage() {
   } = await supabase.auth.getUser();
 
   const { data: profile } = user
-    ? await supabase.from('profiles').select('*').eq('id', user.id).single()
+    ? await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
     : { data: null };
 
   return (

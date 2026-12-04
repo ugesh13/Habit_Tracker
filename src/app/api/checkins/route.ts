@@ -85,15 +85,16 @@ export async function POST(request: Request) {
     .from('profiles')
     .select('gamification_enabled')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   let xpAwarded = 0;
   const unlockedAchievements: string[] = [];
+  const gamificationEnabled = profile?.gamification_enabled ?? true;
 
-  if (profile?.gamification_enabled && input.status !== 'skipped') {
+  if (gamificationEnabled && input.status !== 'skipped') {
     xpAwarded = xpForCheckIn({ newStreak: streak.currentStreak, isPerfectDay: false });
 
-    const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', user.id).single();
+    const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', user.id).maybeSingle();
     const newXp = (progress?.xp ?? 0) + xpAwarded;
     await supabase.from('user_progress').upsert({ user_id: user.id, xp: newXp, updated_at: new Date().toISOString() });
 

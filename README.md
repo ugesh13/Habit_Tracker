@@ -1,5 +1,7 @@
 # Rhythm
 
+Live: https://habit-tracker-taupe-five.vercel.app
+
 A private, calm momentum system for habits, routines, energy, recovery, and reflection. Next.js + TypeScript + Tailwind CSS on the frontend, Supabase (Postgres + Auth + RLS + Storage) on the backend.
 
 ## Status of this codebase
@@ -7,7 +9,7 @@ A private, calm momentum system for habits, routines, energy, recovery, and refl
 This is a working MVP scaffold, not a fully polished production system. Verified and real:
 
 - Complete database schema, indexes, and row-level security policies (`supabase/migrations/0001_init.sql`)
-- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling — with **25 passing unit tests** (`npm test`)
+- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling, auth redirect sanitization — with **34 passing unit tests** (`npm test`)
 - Real API routes wired to Supabase: habits, check-ins (with cascading streak/XP/achievement updates), mood logs, routines, template import, JSON/CSV export, JSON import with conflict handling, account deletion
 - Real frontend screens wired to those APIs: auth (email/password + Google), onboarding, Today dashboard with date navigation and optimistic check-ins, habit creation, calendar heatmap, insights charts, routines + template gallery, settings (preferences, export/import, account deletion)
 - Basic PWA: manifest, service worker (offline app-shell caching, push notification handler)
@@ -131,3 +133,7 @@ src/
 ## A note on data safety
 
 Every user-owned table has a row-level security policy scoping reads/writes to `auth.uid() = user_id`, verified in the migration file. The service-role client (`src/lib/supabase/admin.ts`) is used in exactly two places, both server-only: granting achievements (which have no client-insert policy, so users can't self-grant) and permanently deleting an account. Never import `admin.ts` into a client component.
+
+## AI use
+
+AI coding assistance (including Antigravity) was used to help scaffold code, write unit tests, and verify deployment configuration. The app itself does not include AI/LLM features.

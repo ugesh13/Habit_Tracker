@@ -113,7 +113,7 @@ export function filterCommands(commands: CommandItem[], query: string): CommandI
     }
   });
 
-  scored.sort((a, b) => a.tier - b.tier || GROUP_ORDER[a.group] - GROUP_ORDER[b.group] || a.index - b.index);
+  scored.sort((a, b) => a.tier - b.tier || GROUP_ORDER[a.item.group] - GROUP_ORDER[b.item.group] || a.index - b.index);
   return scored.map((entry) => entry.item);
 }
 

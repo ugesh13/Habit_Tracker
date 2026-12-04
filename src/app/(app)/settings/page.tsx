@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { SettingsForm } from '@/components/SettingsForm';
 
+export const dynamic = 'force-dynamic';
+
 export default async function SettingsPage() {
   const supabase = createClient();
   const {

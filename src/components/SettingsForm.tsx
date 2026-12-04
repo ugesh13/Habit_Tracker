@@ -94,6 +94,16 @@ export function SettingsForm({ profile, email, userId }: SettingsFormProps) {
   const [avatar, setAvatar] = useState(profile?.avatar_url || '🐯');
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
+  useEffect(() => {
+    setTimezone(profile?.timezone ?? 'UTC');
+    setWeekStart(profile?.week_start ?? 1);
+    setResetTime(profile?.daily_reset_time?.slice(0, 5) ?? '04:00');
+    setGamification(profile?.gamification_enabled ?? true);
+    setName(profile?.display_name || 'My Rhythm');
+    setUserStatus(profile?.user_status || 'Building better habits.');
+    setAvatar(profile?.avatar_url || '🐯');
+  }, [profile]);
+
   const AVATAR_PRESETS = ['🐯', '🚀', '🌟', '🦊', '🦉', '🐼', '🦁', '🦋', '🐢', '🦄'];
 
   function handleManualSave() {
@@ -107,13 +117,17 @@ export function SettingsForm({ profile, email, userId }: SettingsFormProps) {
       return;
     }
     setStatus('Saving profile…');
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .update({ display_name: name, user_status: userStatus, avatar_url: avatar })
-      .eq('id', userId);
+      .eq('id', userId)
+      .select('id')
+      .maybeSingle();
     
     if (error) {
       setStatus(`Error: ${error.message}`);
+    } else if (!data) {
+      setStatus('Error: Profile record not found for this account.');
     } else {
       setStatus('Profile saved successfully!');
       setIsEditingProfile(false);

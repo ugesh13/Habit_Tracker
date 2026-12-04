@@ -3,8 +3,8 @@
 // through the Supabase client's own retry queue pattern - this worker focuses
 // on making the app *shell* load instantly offline.
 
-const CACHE_NAME = 'rhythm-shell-v1';
-const SHELL_URLS = ['/today', '/manifest.json'];
+const CACHE_NAME = 'rhythm-shell-v2';
+const SHELL_URLS = ['/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -20,30 +20,50 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first for API/data calls (always want freshness when online);
-// cache-first for the app shell so navigation works offline.
+// Network-first for API calls and HTML navigations (prevents stale Next.js chunk hashes after deploys);
+// cache-first only for hashed static assets.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.pathname.startsWith('/api/')) {
+  if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) {
     event.respondWith(fetch(request).catch(() => new Response(JSON.stringify({ offline: true }), { status: 503 })));
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
-        .catch(() => cached);
-      return cached || network;
-    })
-  );
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
 });
 
 // Push notification handling (see reminders/push_subscriptions in the schema).

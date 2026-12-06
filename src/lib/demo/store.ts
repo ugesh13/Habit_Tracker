@@ -211,7 +211,8 @@ export function deleteDemoHabit(habitId: string, storage: StorageLike = defaultS
  * Current streak for the demo UI. A habit not yet logged today keeps its streak alive until the day ends,
  * so we count back from yesterday in that case (computeHabitStreak alone would show 0 every morning).
  */
-export function demoCurrentStreak(habit: Habit, checkIns: CheckIn[], asOf: Date): number {
+export function demoCurrentStreak(habit: Habit, allCheckIns: CheckIn[], asOf: Date): number {
+  const checkIns = allCheckIns.filter((c) => c.habit_id === habit.id);
   const today = computeHabitStreak({ habit, checkIns, asOf }).currentStreak;
   if (today > 0) return today;
   const doneToday = checkIns.some((c) => c.habit_id === habit.id && c.entry_date === fmt(asOf) && (c.status === 'complete' || c.status === 'streak_saved'));

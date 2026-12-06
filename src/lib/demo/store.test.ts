@@ -84,6 +84,13 @@ describe('demo store', () => {
     expect(streakOf(undone, 'demo-habit-1')).toBe(before);
   });
 
+  it('computes each habit\'s streak only from its own check-ins', () => {
+    const s = createDemoState(NOW);
+    // Seed: Morning stretch was done the 3 days before today, then missed on day 4.
+    expect(streakOf(s, 'demo-habit-1')).toBe(3);
+    expect(streakOf(s, 'demo-habit-1')).toBeLessThan(10);
+  });
+
   it('persists check-ins across reloads and does not duplicate them', () => {
     const st = memory();
     setDemoCheckIn('demo-habit-2', TODAY, true, 20, st, NOW);

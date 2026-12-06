@@ -7,7 +7,7 @@ A private, calm momentum system for habits, routines, energy, recovery, and refl
 This is a working MVP scaffold, not a fully polished production system. Verified and real:
 
 - Complete database schema, indexes, and row-level security policies (`supabase/migrations/0001_init.sql`)
-- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling, command filtering — with **56 passing unit tests** (`npm test`)
+- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling, command filtering — with **57 passing unit tests** (`npm test`)
 - Real API routes wired to Supabase: habits, check-ins (with cascading streak/XP/achievement updates), mood logs, routines, template import, JSON/CSV export, JSON import with conflict handling, account deletion
 - Real frontend screens wired to those APIs: auth (email/password + Google), onboarding, Today dashboard with date navigation and optimistic check-ins, habit creation, calendar heatmap, insights charts, routines + template gallery, settings (preferences, export/import, account deletion)
 - Basic PWA: manifest, service worker (offline app-shell caching, push notification handler)

@@ -2,20 +2,23 @@
 
 import { Command } from 'cmdk';
 import { useTheme } from 'next-themes';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COMMANDS, filterCommands, isPaletteShortcut, type CommandItem } from '@/lib/commands';
+import { COMMANDS, demoCommands, filterCommands, isDemoPath, isPaletteShortcut, type CommandItem } from '@/lib/commands';
+import { resetDemoState } from '@/lib/demo/store';
 
 export const OPEN_COMMAND_PALETTE_EVENT = 'rhythm:open-command-palette';
 
 export function CommandPalette() {
   const router = useRouter();
+  const pathname = usePathname();
+  const commands = useMemo(() => (isDemoPath(pathname) ? demoCommands(COMMANDS) : COMMANDS), [pathname]);
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  const filtered = useMemo(() => filterCommands(COMMANDS, query), [query]);
+  const filtered = useMemo(() => filterCommands(commands, query), [commands, query]);
   const navCommands = useMemo(() => filtered.filter((c) => c.group === 'Navigation'), [filtered]);
   const actionCommands = useMemo(() => filtered.filter((c) => c.group === 'Actions'), [filtered]);
 
@@ -74,6 +77,10 @@ export function CommandPalette() {
     }
     if (cmd.actionId === 'toggle-theme') {
       setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+      return;
+    }
+    if (cmd.actionId === 'reset-demo') {
+      resetDemoState();
     }
   }
 

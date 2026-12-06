@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMMANDS, filterCommands, isPaletteShortcut } from './commands';
+import { COMMANDS, demoCommands, filterCommands, isDemoPath, isPaletteShortcut } from './commands';
 
 describe('filterCommands', () => {
   it('returns all commands in group order when query is empty', () => {
@@ -51,5 +51,33 @@ describe('isPaletteShortcut', () => {
   it('rejects Alt+K or Ctrl+Alt+K', () => {
     expect(isPaletteShortcut({ key: 'k', metaKey: false, ctrlKey: false, altKey: true, shiftKey: false })).toBe(false);
     expect(isPaletteShortcut({ key: 'k', metaKey: false, ctrlKey: true, altKey: true, shiftKey: false })).toBe(false);
+  });
+});
+
+describe('demoCommands', () => {
+  const demo = demoCommands(COMMANDS);
+
+  it('only points at pages that exist in the demo', () => {
+    const hrefs = demo.filter((c) => c.href).map((c) => c.href);
+    expect(hrefs.sort()).toEqual(['/demo', '/demo/calendar', '/demo/constellation', '/demo/insights']);
+  });
+
+  it('drops account-only commands and adds a reset action', () => {
+    const ids = demo.map((c) => c.id);
+    expect(ids).not.toContain('action-new-habit');
+    expect(ids).not.toContain('nav-settings');
+    expect(ids).toContain('action-reset-demo');
+    expect(ids).toContain('action-toggle-theme');
+  });
+
+  it('keeps the real command list untouched', () => {
+    expect(COMMANDS.map((c) => c.id)).not.toContain('action-reset-demo');
+  });
+
+  it('detects demo paths', () => {
+    expect(isDemoPath('/demo')).toBe(true);
+    expect(isDemoPath('/demo/calendar')).toBe(true);
+    expect(isDemoPath('/today')).toBe(false);
+    expect(isDemoPath('/demonstration')).toBe(false);
   });
 });

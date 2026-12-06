@@ -28,7 +28,7 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
 ];
 
 export type CommandGroup = 'Navigation' | 'Actions';
-export type CommandActionId = 'toggle-theme';
+export type CommandActionId = 'toggle-theme' | 'reset-demo';
 
 interface CommandBase {
   id: string;
@@ -129,4 +129,34 @@ export function isPaletteShortcut(e: ShortcutKeyEvent): boolean {
   if (e.altKey || e.shiftKey) return false;
   if (!e.metaKey && !e.ctrlKey) return false;
   return e.key.toLowerCase() === 'k';
+}
+
+/** Pages that exist in the no-login demo, keyed by their real-app path. */
+export const DEMO_PATHS: Record<string, string> = {
+  '/today': '/demo',
+  '/calendar': '/demo/calendar',
+  '/insights': '/demo/insights',
+  '/constellation': '/demo/constellation',
+};
+
+export function isDemoPath(pathname: string | null | undefined): boolean {
+  return pathname === '/demo' || !!pathname?.startsWith('/demo/');
+}
+
+/**
+ * Commands for demo mode: only pages the demo has, re-pointed at /demo/*, plus a reset action.
+ * Pages that need an account (routines, settings, new habit, ...) are left out.
+ */
+export function demoCommands(commands: CommandItem[]): CommandItem[] {
+  const mapped: CommandItem[] = [];
+  for (const c of commands) {
+    if (c.href) {
+      const demoHref = DEMO_PATHS[c.href];
+      if (demoHref) mapped.push({ ...c, href: demoHref });
+    } else {
+      mapped.push(c);
+    }
+  }
+  mapped.push({ id: 'action-reset-demo', label: 'Reset demo data', group: 'Actions', keywords: ['reset', 'restart', 'demo', 'clear'], actionId: 'reset-demo' });
+  return mapped;
 }

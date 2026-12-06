@@ -9,6 +9,8 @@ import { isHabitScheduledOn } from '@/lib/logic/recurrence';
 import type { CheckIn, Habit, TimeBlock, EnergyLevel } from '@/lib/types/database';
 import { playHappySound, playSadSound } from '@/lib/audio';
 import { addDays, format, isToday as isDateToday } from 'date-fns';
+import { deleteDemoHabit, demoCurrentStreak, setDemoCheckIn, setDemoEnergy } from '@/lib/demo/store';
+import { useDemoState } from '@/lib/demo/useDemoState';
 import { useEffect, useMemo, useState } from 'react';
 
 const TIME_BLOCKS: { key: TimeBlock; label: string }[] = [
@@ -18,8 +20,10 @@ const TIME_BLOCKS: { key: TimeBlock; label: string }[] = [
   { key: 'anytime', label: 'Anytime' },
 ];
 
-export function TodayView() {
-  const supabase = useMemo(() => createClient(), []);
+export function TodayView({ demo = false }: { demo?: boolean }) {
+  // Demo mode never builds a Supabase client (no env vars needed) and reads/writes the local demo store instead.
+  const supabase = useMemo(() => (demo ? null : createClient()), [demo]);
+  const demoState = useDemoState();
   const [date, setDate] = useState(() => new Date());
   const [habits, setHabits] = useState<Habit[]>([]);
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
@@ -30,8 +34,10 @@ export function TodayView() {
   const isToday = isDateToday(date);
 
   useEffect(() => {
+    if (demo || !supabase) return;
     let cancelled = false;
     async function load() {
+      if (!supabase) return;
       setLoading(true);
       const { data: userData } = await supabase.auth.getSession();
       if (!userData.session) {
@@ -60,7 +66,16 @@ export function TodayView() {
       window.removeEventListener('pageshow', load);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateStr, supabase]);
+  }, [dateStr, supabase, demo]);
+
+  useEffect(() => {
+    if (!demo || !demoState) return;
+    const from = format(addDays(date, -7), 'yyyy-MM-dd');
+    setHabits(demoState.habits);
+    setCheckIns(demoState.checkIns.filter((c) => c.entry_date >= from && c.entry_date <= dateStr));
+    setEnergyLevel(demoState.energy.find((e) => e.entry_date === dateStr)?.level ?? null);
+    setLoading(false);
+  }, [demo, demoState, date, dateStr]);
 
   const scheduledToday = useMemo(() => habits.filter((h) => isHabitScheduledOn(h, date)), [habits, date]);
 
@@ -114,6 +129,12 @@ export function TodayView() {
       playSadSound();
     }
 
+    if (demo) {
+      setDemoCheckIn(habitId, entryDate, nextComplete, value);
+      return;
+    }
+    if (!supabase) return;
+
     // Optimistic update
     setCheckIns((prev) => {
       const withoutThis = prev.filter((c) => c.habit_id !== habitId);
@@ -156,6 +177,11 @@ export function TodayView() {
 
   async function handleDelete(habitId: string) {
     if (!confirm('Are you sure you want to delete this habit?')) return;
+    if (demo) {
+      deleteDemoHabit(habitId);
+      return;
+    }
+    if (!supabase) return;
     const { data: userData } = await supabase.auth.getUser();
     if (userData.user) {
       await supabase.from('habits').delete().eq('id', habitId).eq('user_id', userData.user.id);
@@ -165,6 +191,11 @@ export function TodayView() {
 
   async function handleDeleteAll() {
     if (!confirm('WARNING: Are you sure you want to delete ALL habits? This cannot be undone.')) return;
+    if (demo) {
+      demoState?.habits.forEach((h) => deleteDemoHabit(h.id));
+      return;
+    }
+    if (!supabase) return;
     const { data: userData } = await supabase.auth.getUser();
     if (userData.user) {
       await supabase.from('habits').delete().eq('user_id', userData.user.id);
@@ -188,6 +219,11 @@ export function TodayView() {
 
   const weeklyPercentage = totalWeeklyScheduled > 0 ? Math.round((totalWeeklyCompleted / totalWeeklyScheduled) * 100) : 0;
   // dailyPercentage removed for linting
+
+  // Demo only: best current streak across habits, computed from the stored check-ins (the real view keeps its original chip).
+  const bestStreak = demo && demoState
+    ? Math.max(0, ...demoState.habits.map((h) => demoCurrentStreak(h, demoState.checkIns, date)))
+    : 0;
 
   const isHabitsLocked = isToday && energyLevel === null;
 
@@ -228,7 +264,7 @@ export function TodayView() {
             
             <div className="flex items-center gap-2 rounded-full bg-sage/10 px-4 py-2 text-sage-dark dark:text-sage-light border border-sage/20 shadow-sm backdrop-blur">
               <span>🔥</span>
-              <span className="font-medium">1 day</span>
+              <span className="font-medium">{demo ? `${bestStreak} day${bestStreak === 1 ? '' : 's'}` : '1 day'}</span>
             </div>
           </div>
 
@@ -262,13 +298,13 @@ export function TodayView() {
 
         <div className="flex items-center justify-between pt-4">
           <a
-            href="/habits/new"
+            href={demo ? '/signup' : '/habits/new'}
             className="focus-ring flex items-center gap-2 rounded-card bg-sage px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-sage-dark"
           >
             <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 stroke-current" strokeWidth="2" strokeLinecap="round">
               <path d="M10 4v12M4 10h12" />
             </svg>
-            Create Habit
+            {demo ? 'Sign up to create habits' : 'Create Habit'}
           </a>
           
           <button
@@ -280,7 +316,15 @@ export function TodayView() {
         </div>
       </header>
 
-      <DailyEnergyCheckIn date={dateStr} energyLevel={energyLevel} onEnergySet={setEnergyLevel} />
+      <DailyEnergyCheckIn
+        date={dateStr}
+        energyLevel={energyLevel}
+        demo={demo}
+        onEnergySet={(level) => {
+          setEnergyLevel(level);
+          if (demo) setDemoEnergy(dateStr, level);
+        }}
+      />
 
       {nextAction?.status === 'overdue' && <RecoveryPrompt habit={nextAction} entryDate={dateStr} />}
 

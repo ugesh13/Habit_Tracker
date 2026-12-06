@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { APP_NAV_ITEMS, type NavIconKey } from '@/lib/commands';
+import { APP_NAV_ITEMS, DEMO_PATHS, type NavIconKey } from '@/lib/commands';
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/components/CommandPalette';
 
 const NAV_ICONS: Record<NavIconKey, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
@@ -24,7 +24,10 @@ const NAV_ITEMS = APP_NAV_ITEMS.map((item) => ({
   icon: NAV_ICONS[item.iconKey],
 }));
 
-export function AppNav() {
+export function AppNav({ demo = false }: { demo?: boolean }) {
+  const navItems = demo
+    ? NAV_ITEMS.filter((i) => DEMO_PATHS[i.href]).map((i) => ({ ...i, href: DEMO_PATHS[i.href] }))
+    : NAV_ITEMS;
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [shortcutLabel, setShortcutLabel] = useState('⌘K');
@@ -101,8 +104,8 @@ export function AppNav() {
         </button>
 
         <ul className="mt-4 flex flex-col gap-1.5 overflow-y-auto md:mt-6">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname.startsWith(item.href);
+          {navItems.map((item) => {
+            const active = item.href === '/demo' ? pathname === '/demo' : pathname.startsWith(item.href);
             return (
               <li key={item.href}>
                 <Link

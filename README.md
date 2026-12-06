@@ -7,7 +7,7 @@ A private, calm momentum system for habits, routines, energy, recovery, and refl
 This is a working MVP scaffold, not a fully polished production system. Verified and real:
 
 - Complete database schema, indexes, and row-level security policies (`supabase/migrations/0001_init.sql`)
-- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling, command filtering — with **41 passing unit tests** (`npm test`)
+- Core business logic — recurrence scheduling, streak calculation (including linked/alternative habits and streak savers), XP/leveling, command filtering — with **56 passing unit tests** (`npm test`)
 - Real API routes wired to Supabase: habits, check-ins (with cascading streak/XP/achievement updates), mood logs, routines, template import, JSON/CSV export, JSON import with conflict handling, account deletion
 - Real frontend screens wired to those APIs: auth (email/password + Google), onboarding, Today dashboard with date navigation and optimistic check-ins, habit creation, calendar heatmap, insights charts, routines + template gallery, settings (preferences, export/import, account deletion)
 - Basic PWA: manifest, service worker (offline app-shell caching, push notification handler)
@@ -26,9 +26,18 @@ This is a working MVP scaffold, not a fully polished production system. Verified
 
 Treat this as a strong, correctly-modeled foundation to build the rest on top of, not a finished product.
 
+## Try the demo without signing in
+
+Open `/demo` (live: https://habit-tracker-taupe-five.vercel.app/demo) or press **Try the demo** on the landing page. No account, no Supabase and no environment variables are needed.
+
+- Six seeded habits (daily, weekdays, custom days, times-per-week) with five weeks of check-in history, so streaks, the calendar heatmap, insights, and the constellation have real data.
+- Check in, undo, move between days, and watch the streak update. The command palette (`Cmd+K` / `Ctrl+K`) works and offers demo pages only, plus **Reset demo data**.
+- Everything is stored in your browser's `localStorage` (`src/lib/demo/store.ts`) and never sent anywhere. The banner has **Reset demo** and **Sign in to save**. The sample data is regenerated each new day.
+- Signed-in behaviour is unchanged; the demo reuses the same screens with a different data source.
+
 ## AI use
 
-Built with the AI tools **Replit**, **Lovable** and **Antigravity**, together with my own coding. The command palette was built with Antigravity from my spec; I reviewed and tested it.
+Built with the AI tools **Replit**, **Lovable** and **Antigravity**, together with my own coding. The command palette was built with Antigravity from my spec; I reviewed and tested it. The no-login demo mode (`/demo`) was written with Claude Code at my request; I reviewed it.
 
 ## Tech stack
 

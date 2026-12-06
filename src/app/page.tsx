@@ -11,8 +11,14 @@ export default function HomePage() {
       </div>
       <div className="flex w-full flex-col gap-3">
         <Link
-          href="/signup"
+          href="/demo"
           className="focus-ring rounded-card bg-sage px-6 py-3 text-center font-medium text-paper transition-colors hover:bg-sage-dark"
+        >
+          Try the demo — no sign-in
+        </Link>
+        <Link
+          href="/signup"
+          className="focus-ring rounded-card border border-hairline px-6 py-3 text-center font-medium transition-colors hover:bg-ink/[0.03] dark:border-dark-hairline dark:hover:bg-white/[0.03]"
         >
           Create an account
         </Link>
@@ -21,12 +27,6 @@ export default function HomePage() {
           className="focus-ring rounded-card border border-hairline px-6 py-3 text-center font-medium transition-colors hover:bg-ink/[0.03] dark:border-dark-hairline dark:hover:bg-white/[0.03]"
         >
           Sign in with email
-        </Link>
-        <Link
-          href="/today?guest=1"
-          className="focus-ring rounded-card px-6 py-3 text-center text-sm text-ink/60 underline decoration-hairline underline-offset-4 dark:text-dark-text/60"
-        >
-          Continue without signing in
         </Link>
       </div>
     </main>

@@ -38,8 +38,8 @@ const TIPS = {
   ]
 };
 
-export function DailyEnergyCheckIn({ date, energyLevel, onEnergySet }: { date: string; energyLevel: EnergyLevel | null; onEnergySet: (level: EnergyLevel) => void }) {
-  const supabase = useMemo(() => createClient(), []);
+export function DailyEnergyCheckIn({ date, energyLevel, onEnergySet, demo = false }: { date: string; energyLevel: EnergyLevel | null; onEnergySet: (level: EnergyLevel) => void; demo?: boolean }) {
+  const supabase = useMemo(() => (demo ? null : createClient()), [demo]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -55,6 +55,7 @@ export function DailyEnergyCheckIn({ date, energyLevel, onEnergySet }: { date: s
 
     setLocalLevel(nextLevel);
     onEnergySet(nextLevel);
+    if (!supabase) return; // demo mode: the parent stores the level locally
     setSaving(true);
     setMessage('');
 

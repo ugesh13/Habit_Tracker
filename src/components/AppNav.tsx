@@ -4,26 +4,48 @@ import clsx from 'clsx';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { APP_NAV_ITEMS, DEMO_PATHS, type NavIconKey } from '@/lib/commands';
+import { OPEN_COMMAND_PALETTE_EVENT } from '@/components/CommandPalette';
 
-const NAV_ITEMS = [
-  { href: '/today', label: 'Dashboard', icon: SunIcon },
-  { href: '/calendar', label: 'Calendar', icon: CalendarIcon },
-  { href: '/routines', label: 'Routines', icon: RoutineIcon },
-  { href: '/insights', label: 'Insights', icon: InsightsIcon },
-  { href: '/discover', label: 'Discover', icon: CompassIcon },
-  { href: '/constellation', label: 'Constellation', icon: ConstellationIcon },
-  { href: '/recovery', label: 'Recovery', icon: RecoveryIcon },
-  { href: '/settings', label: 'Settings', icon: SettingsIcon },
-];
+const NAV_ICONS: Record<NavIconKey, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
+  sun: SunIcon,
+  calendar: CalendarIcon,
+  routine: RoutineIcon,
+  insights: InsightsIcon,
+  compass: CompassIcon,
+  constellation: ConstellationIcon,
+  recovery: RecoveryIcon,
+  settings: SettingsIcon,
+};
 
-export function AppNav() {
+const NAV_ITEMS = APP_NAV_ITEMS.map((item) => ({
+  href: item.href,
+  label: item.navLabel,
+  icon: NAV_ICONS[item.iconKey],
+}));
+
+export function AppNav({ demo = false }: { demo?: boolean }) {
+  const navItems = demo
+    ? NAV_ITEMS.filter((i) => DEMO_PATHS[i.href]).map((i) => ({ ...i, href: DEMO_PATHS[i.href] }))
+    : NAV_ITEMS;
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [shortcutLabel, setShortcutLabel] = useState('⌘K');
+
+  useEffect(() => {
+    const isMac = /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
+    setShortcutLabel(isMac ? '⌘K' : 'Ctrl K');
+  }, []);
 
   // Close menu when route changes
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
+
+  function openCommandPalette() {
+    setIsMobileMenuOpen(false);
+    window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
+  }
 
   return (
     <>
@@ -70,9 +92,20 @@ export function AppNav() {
           </button>
         </div>
 
-        <ul className="mt-8 flex flex-col gap-1.5 overflow-y-auto md:mt-10">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname.startsWith(item.href);
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="focus-ring mt-6 flex w-full items-center justify-between rounded-card border border-hairline bg-paper/70 px-3 py-2 text-left text-xs text-ink/60 transition-colors hover:bg-ink/[0.04] dark:border-dark-hairline dark:bg-dark-surface/70 dark:text-dark-text/60 dark:hover:bg-white/[0.04]"
+        >
+          <span className="truncate">Search or jump to…</span>
+          <kbd className="ml-2 shrink-0 rounded border border-hairline px-1.5 py-0.5 text-[10px] font-medium text-ink/50 dark:border-dark-hairline dark:text-dark-text/50">
+            {shortcutLabel}
+          </kbd>
+        </button>
+
+        <ul className="mt-4 flex flex-col gap-1.5 overflow-y-auto md:mt-6">
+          {navItems.map((item) => {
+            const active = item.href === '/demo' ? pathname === '/demo' : pathname.startsWith(item.href);
             return (
               <li key={item.href}>
                 <Link

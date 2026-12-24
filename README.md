@@ -2,6 +2,14 @@
 
 A private, calm momentum system for habits, routines, energy, recovery, and reflection. Next.js + TypeScript + Tailwind CSS on the frontend, Supabase (Postgres + Auth + RLS + Storage) on the backend.
 
+**Live:** https://habit-tracker-taupe-five.vercel.app · **[Try the demo without sign-in](https://habit-tracker-taupe-five.vercel.app/demo)**
+
+## Screenshots
+
+| Today | Calendar Heatmap | Insights |
+| :---: | :---: | :---: |
+| ![Rhythm Today view](docs/screenshots/today.jpg) | ![Rhythm Calendar view](docs/screenshots/calendar.jpg) | ![Rhythm Insights view](docs/screenshots/insights.jpg) |
+
 ## Status of this codebase
 
 This is a working MVP scaffold, not a fully polished production system. Verified and real:
